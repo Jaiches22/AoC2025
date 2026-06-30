@@ -10,19 +10,42 @@ el mayor número posible, y sumar esos máximos.
 - **Parte 2:** lo mismo pero eligiendo **12 baterías** por banco (mayor número de 12
   cifras), y sumar.
 
+## El ejemplo paso a paso
+Cada línea es un banco; cada dígito (1–9) es el voltaje de una batería. Hay que encender algunas **sin reordenarlas** para formar el mayor número posible. El ejemplo oficial:
+```
+987654321111111
+811111111111119
+234234234234278
+818181911112111
+```
+
+**Parte 1** — encender exactamente **2** baterías por banco (mayor número de 2 dígitos respetando el orden):
+```
+987654321111111 -> 98
+811111111111119 -> 89
+234234234234278 -> 78
+818181911112111 -> 92
+```
+Suma total `98 + 89 + 78 + 92`:
+```
+357
+```
+
+**Parte 2** — encender exactamente **12** baterías por banco (12 dígitos):
+```
+987654321111111 -> 987654321111
+811111111111119 -> 811111111119
+234234234234278 -> 434234234278
+818181911112111 -> 888911112111
+```
+Suma total:
+```
+3121910778619
+```
+
 ## Resultados
 - Ejemplo del enunciado: Parte 1 (K=2) = `357`.
 - Resultado real: Parte 1 = `17095`, Parte 2 = `168794698570517`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (un banco por línea, p.ej. `987654321111111`) en
-**`src/main/resources/`** y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day03.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 **Greedy** que elige K dígitos de izquierda a derecha sin reordenar. Para cada dígito
@@ -143,8 +166,6 @@ en `software.aoc.day03.a` y `software.aoc.day03.b`.
 - **Decorator** *(añade funciones a un objeto envolviéndolo, sin tocar su clase)*: no hay responsabilidades que componer dinámicamente.
 - **Observer** *(cuando un objeto cambia, avisa automáticamente a sus suscriptores; relación uno-a-muchos)*: no hay notificación uno-a-muchos.
 - **Command** *(encapsula una petición como objeto, para poder encolarla o deshacerla)*: no hay peticiones que encolar/deshacer.
-- **Fuerza bruta / probar todas las combinaciones:** descartada; el greedy es óptimo y
-  mucho más eficiente (YAGNI).
 - **Herencia entre las partes:** `Part2` no hereda de `Part1`; solo cambian de K →
   composición sobre herencia.
 

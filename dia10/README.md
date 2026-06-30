@@ -10,17 +10,26 @@ objetivo `[..#.]`, botones `(i,j)` y, en la Parte 2, contadores objetivo `{a,b}`
 - **Parte 2 (joltage):** ahora cada botón **suma +1** a unos contadores. Hay que llevar
   cada contador a su valor objetivo `{a,b}` con el **mínimo de pulsaciones**, y sumar.
 
+## El ejemplo paso a paso
+Cada línea es una máquina: diagrama de luces en `[...]`, botones en `(...)` (índices que cambian) y objetivos en `{...}`. El ejemplo:
+```
+[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}
+[...#.] (0,2,3,4) (2,3) (0,4) (0,1,2) (1,2,3,4) {7,5,12,7,2}
+[.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}
+```
+
+**Parte 1** — dejar las luces como el diagrama (`#`/`.`); cada botón hace *toggle*. Mínimo de pulsaciones: las máquinas necesitan 2, 3 y 2:
+```
+2 + 3 + 2 = 7
+```
+
+**Parte 2** — ahora los botones **suman** a contadores (uno por valor de `{...}`) hasta su objetivo. Las máquinas necesitan 10, 12 y 11:
+```
+10 + 12 + 11 = 33
+```
+
 ## Resultados
 - Resultado real: Parte 1 = `434`, Parte 2 = `15132`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (una máquina por línea) en **`src/main/resources/`** y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day10.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 Las dos partes son **problemas matemáticos distintos** (por eso dos interfaces):
@@ -163,11 +172,6 @@ cada parte en `software.aoc.day10.a` y `software.aoc.day10.b`.
 - **Decorator** *(añade funciones a un objeto envolviéndolo, sin tocar su clase)*: no hay responsabilidades que componer dinámicamente.
 - **Observer** *(cuando un objeto cambia, avisa automáticamente a sus suscriptores; relación uno-a-muchos)*: no hay notificación uno-a-muchos.
 - **Command** *(encapsula una petición como objeto, para poder encolarla o deshacerla)*: no hay peticiones que encolar/deshacer.
-- **Una sola interfaz genérica para las dos partes:** descartado; toggle (devuelve `int`,
-  binario) y joltage (devuelve `long`, entero) son contratos distintos → forzarla violaría
-  ISP.
-- **Solver ILP general en la Parte 2:** lo "correcto" en un caso general, pero aquí el
-  sistema lineal exacto con enumeracion de variables libres basta (YAGNI); se documenta la limitación.
 - **Herencia entre las partes:** son dos algoritmos distintos → composición sobre herencia.
 
 ## Tests

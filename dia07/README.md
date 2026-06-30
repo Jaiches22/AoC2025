@@ -9,17 +9,39 @@ Proyecto **Maven** con la solución del **Día 7**. Un haz entra por arriba en u
 - **Parte 2:** cada splitter **divide** el haz en dos, generando muchas "líneas
   temporales" (timelines). Contar el **número total de timelines** que llegan al final.
 
+## El ejemplo paso a paso
+El rayo entra por la `S` y baja; al chocar con un divisor (`^`) se detiene y nacen dos rayos (izquierda y derecha). El ejemplo:
+```
+.......S.......
+...............
+.......^.......
+...............
+......^.^......
+...............
+.....^.^.^.....
+...............
+....^.^...^....
+...............
+...^.^...^.^...
+...............
+..^...^.....^..
+...............
+.^.^.^.^.^...^.
+...............
+```
+
+**Parte 1** — contar cuántas veces se **divide** el rayo:
+```
+21
+```
+
+**Parte 2** — en la versión cuántica cada divisor bifurca el tiempo; contar en **cuántas líneas temporales** acaba la partícula:
+```
+40
+```
+
 ## Resultados
 - Resultado real: Parte 1 = `1590`, Parte 2 = `20571740188555`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (el grid del manifold) en **`src/main/resources/`** y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day07.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 La pieza común es **"bajar hasta el siguiente splitter"** (`findNextSplitter`): desde una
@@ -38,7 +60,7 @@ posición, avanzar hasta toparse con el próximo splitter o salir del grid.
   (`sourcePosition`), bajar al siguiente splitter (`findNextSplitter`) y dar las posiciones
   a izquierda/derecha de un splitter. Aquí nace el movimiento del haz (y aquí se crean los
   `PositionVO`). Las PositionVO son coordenadas derivadas de navegar ese grid, así que las crea el Model,
-  que es quien tiene esa información. Un VO se crea donde nace su dato.
+  que es quien tiene esa información.
 - **`PositionVO`** *(Value Object)*: una posición `(fila, columna)` inmutable (`record`).
   Sabe navegar dando una posición nueva hacia abajo/izquierda/derecha (`below`, `left`,
   `right`); como es inmutable, no se mueve, genera una posición nueva. Su `equals`/`hashCode`
@@ -149,10 +171,7 @@ en `software.aoc.day07.a` y `software.aoc.day07.b`.
 - **Adapter** *(envuelve una clase externa para que encaje con tu interfaz)*: no hay librería externa que adaptar.
 - **Decorator** *(añade funciones a un objeto envolviéndolo, sin tocar su clase)*: no hay responsabilidades que componer dinámicamente.
 - **Observer** *(cuando un objeto cambia, avisa automáticamente a sus suscriptores; relación uno-a-muchos)*: no hay notificación uno-a-muchos.
-- **Command** *(encapsula una petición como objeto, para poder encolarla o deshacerla)*: no hay peticiones que encolar/deshacer.
-- **Memo como campo del objeto (estado compartido):** descartado a propósito; se usa un
-  memo **local** por ejecución para mantener la estrategia stateless.
-- **Fuerza bruta sin memo en la Parte 2:** inviable (explosión exponencial).
+- **Command** *(encapsula una petición como objeto, para poder encolarla o deshacerla)*: no hay peticiones que encolar/deshacer..
 - **Herencia entre las partes:** una usa BFS y la otra recursión memoizada → composición
   sobre herencia.
 

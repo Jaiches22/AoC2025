@@ -8,18 +8,50 @@ Proyecto **Maven** con la solución del **Día 11**. El input es un grafo dirigi
 - **Parte 2:** contar los caminos desde `svr` hasta `out` que pasen **obligatoriamente por
   ciertos nodos** (`dac` y `fft`).
 
+## El ejemplo paso a paso
+El input lista cada aparato y a qué otros manda su salida (los datos solo fluyen hacia adelante).
+
+**Parte 1** — contar los caminos de `you` a `out`. El ejemplo:
+```
+aaa: you hhh
+you: bbb ccc
+bbb: ddd eee
+ccc: ddd eee fff
+ddd: ggg
+eee: out
+fff: out
+ggg: out
+hhh: ccc fff iii
+iii: out
+```
+Hay 5 caminos (`you->bbb->ddd->ggg->out`, `you->bbb->eee->out`, ...):
+```
+5
+```
+
+**Parte 2** — contar los caminos de `svr` a `out` que pasen por **dac y fft a la vez**. Con este otro ejemplo:
+```
+svr: aaa bbb
+aaa: fft
+fft: ccc
+bbb: tty
+tty: ccc
+ccc: ddd eee
+ddd: hub
+hub: fff
+eee: dac
+dac: fff
+fff: ggg hhh
+ggg: out
+hhh: out
+```
+De los 8 caminos `svr->out`, solo 2 visitan dac y fft:
+```
+2
+```
+
 ## Resultados
 - Resultado real: Parte 1 = `615`, Parte 2 = `303012373210128`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (una línea por nodo, `origen: destinos`) en
-**`src/main/resources/`** y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day11.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 - **Parte 1 (DAG con memoización):** los caminos desde `X` = suma de los caminos desde
@@ -38,7 +70,7 @@ mvn test
 - **`PathCounterPart1`** *(ConcreteStrategy)*: cuenta todos los caminos de `you` a `out`. **Algoritmo:** programación dinámica sobre un grafo dirigido con memoización.
 - **`PathCounterPart2`** *(ConcreteStrategy)*: cuenta los caminos de `svr` a `out` que pasan por todos los nodos obligatorios (`dac` y `fft`). **Algoritmo:** la misma DP sobre un grafo dirigido, memoizada por estado (nodo + obligatorios visitados).
 - **`PathStateVO`** *(Value Object)*: estado de memo de la Parte 2 (nodo + obligatorios
-  visitados).
+  visitados). La uso como clave porque el número de caminos válidos desde un nodo depende de qué obligatorios ya has visitado, no del camino entero. Guardando solo eso, la caché baja de O(2^V) a O(V·2^R) y vuelve a ser útil.
 - **`ReactorSolver`** *(Context)*: recibe la estrategia por constructor y le delega el conteo. No calcula nada él mismo; su papel es desacoplar, depender solo de la abstracción.
 
 **Flujo:** `Main` → `DeviceGraphParser` produce un `DeviceGraphModel` → `Main` crea `ReactorSolver` con una estrategia `PathCounterInterface`: `PathCounterPart1` (`you`→`out`) o `PathCounterPart2` (`svr`→`out`, obligatorios `{dac,fft}`) → cada contador recibe el `DeviceGraphModel` y le pregunta los vecinos; la Parte 2 memoiza por `PathStateVO` (nodo + obligatorios visitados).
@@ -149,10 +181,6 @@ que solo usa la Parte 2).
 - **Decorator** *(añade funciones a un objeto envolviéndolo, sin tocar su clase)*: no hay responsabilidades que componer dinámicamente.
 - **Observer** *(cuando un objeto cambia, avisa automáticamente a sus suscriptores; relación uno-a-muchos)*: no hay notificación uno-a-muchos.
 - **Command** *(encapsula una petición como objeto, para poder encolarla o deshacerla)*: no hay peticiones que encolar/deshacer.
-- **Hardcodear `dac`/`fft`:** descartado; se inyectan como conjunto de obligatorios para no
-  acoplar el algoritmo a un input concreto.
-- **Memoizar con el camino completo:** descartado por explosión de estados (2^V); se memoiza
-  solo con los obligatorios visitados.
 - **Herencia entre las partes:** comparten la interfaz → composición sobre herencia.
 
 ## Tests

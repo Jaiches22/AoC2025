@@ -9,19 +9,35 @@ disponibles y una lista de rangos de frescura; hay que cruzar ambas.
 - **Parte 2:** contar **cuántos IDs distintos** cubren los rangos en total (el tamaño de
   la unión de todos los rangos, fusionando los que se solapan o son adyacentes).
 
+## El ejemplo paso a paso
+El input tiene dos partes separadas por una línea en blanco: arriba, rangos de IDs **frescos** (inclusivos, `3-5` = 3, 4 y 5); abajo, IDs disponibles. El ejemplo:
+```
+3-5
+10-14
+16-20
+12-18
+
+1
+5
+8
+11
+17
+32
+```
+
+**Parte 1** — contar cuántos **disponibles** son frescos: `1` no, `5` sí (`3-5`), `8` no, `11` sí (`10-14`), `17` sí (`16-20` y `12-18`), `32` no:
+```
+3
+```
+
+**Parte 2** — ignorar los disponibles y contar el **total** de IDs frescos (la unión de rangos). Cubren `3,4,5` y `10,11,...,20` (los tres últimos rangos se fusionan en `10-20`):
+```
+14
+```
+
 ## Resultados
 - Ejemplo del enunciado: Parte 1 = `3`, Parte 2 = `14`.
 - Resultado real: Parte 1 = `758`, Parte 2 = `343143696885053`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (IDs, línea en blanco, y rangos `a-b`) en
-**`src/main/resources/`** y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day05.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 - **Parte 1:** por cada ID disponible, comprueba si **algún** rango lo contiene
@@ -146,8 +162,6 @@ en `software.aoc.day05.a` y `software.aoc.day05.b`. (Aquí no hay clase Modelo: 
 - **Decorator** *(añade funciones a un objeto envolviéndolo, sin tocar su clase)*: no hay responsabilidades que componer dinámicamente.
 - **Observer** *(cuando un objeto cambia, avisa automáticamente a sus suscriptores; relación uno-a-muchos)*: no hay notificación uno-a-muchos.
 - **Command** *(encapsula una petición como objeto, para poder encolarla o deshacerla)*: no hay peticiones que encolar/deshacer.
-- **Expandir los rangos a un `Set`/bitset de IDs:** descartado por memoria
-  (~3,4 × 10¹⁴ valores); el merge intervals lo resuelve sin materializarlos.
 - **Herencia entre las partes:** no hay relación "es-un" → composición sobre herencia.
 
 ## Tests

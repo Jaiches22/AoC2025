@@ -9,19 +9,42 @@ operadores dispuestos en un grid; cada "problema" combina números con una opera
 - **Parte 2:** leer los números **por columnas**, de derecha a izquierda, donde la fila de
   **arriba** es la cifra más significativa; aplicar la operación y sumar.
 
+## El ejemplo paso a paso
+El input es una hoja con varios problemas en horizontal; cada problema tiene sus números en columna y, debajo, el símbolo de la operación, separados por una columna de espacios. El ejemplo:
+```
+123 328  51 64 
+ 45 64  387 23 
+  6 98  215 314
+*   +   *   +  
+```
+
+**Parte 1** — leer cada problema **por filas**:
+```
+123 * 45 * 6   = 33210
+328 + 64 + 98  = 490
+51 * 387 * 215 = 4243455
+64 + 23 + 314  = 401
+```
+Total `33210 + 490 + 4243455 + 401`:
+```
+4277556
+```
+
+**Parte 2** — leer **por columnas y de derecha a izquierda** (cada número en su columna, el más significativo arriba):
+```
+4 + 431 + 623   = 1058     (columna más a la derecha)
+175 * 581 * 32  = 3253600
+8 + 248 + 369   = 625
+356 * 24 * 1    = 8544      (columna más a la izquierda)
+```
+Total:
+```
+3263827
+```
+
 ## Resultados
 - Ejemplo del enunciado: Parte 1 = `33210`, Parte 2 = `8544`.
 - Resultado real: Parte 1 = `4076006202939`, Parte 2 = `7903168391557`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (la hoja con números y operadores) en **`src/main/resources/`** y
-ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day06.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 Cada problema tiene unos números y un operador. La diferencia entre partes es **cómo se
@@ -162,8 +185,6 @@ base `software.aoc.day06`; lo **exclusivo** de cada parte (la forma de lectura) 
 - **Decorator** *(añade funciones a un objeto envolviéndolo, sin tocar su clase)*: no hay responsabilidades que componer dinámicamente.
 - **Observer** *(cuando un objeto cambia, avisa automáticamente a sus suscriptores; relación uno-a-muchos)*: no hay notificación uno-a-muchos.
 - **Command** *(encapsula una petición como objeto, para poder encolarla o deshacerla)*: no hay peticiones que encolar/deshacer.
-- **Jerarquía `AddOperation`/`MultiplyOperation`:** se descarta a favor de un **enum con
-  comportamiento**, más conciso y seguro (conjunto cerrado) sin perder polimorfismo.
 - **Herencia entre las lecturas:** `Part2` no hereda de `Part1` → composición sobre
   herencia.
 

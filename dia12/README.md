@@ -10,18 +10,36 @@ lista de regalos (por forma y cantidad) que deben caber debajo del árbol.
   una forma en un grid de `#`). Hay que contar **cuántas regiones pueden contener todos sus
   regalos**.
 
+## El ejemplo paso a paso
+> Este día solo tiene **Parte 1**.
+
+El input define primero las formas de los regalos (con `#`/`.`) y luego, por cada región, su tamaño (`12x5` = 12 ancho × 5 largo) y cuántos regalos de cada forma deben caber. El ejemplo (formas recortadas):
+```
+0:
+###
+##.
+##.
+
+1:
+###
+##.
+.##
+
+...
+
+4x4: 0 0 0 0 2 0
+12x5: 1 0 1 0 2 2
+12x5: 1 0 1 0 3 2
+```
+Los regalos se pueden rotar y voltear, no se solapan y no se apilan.
+
+**Parte 1** — contar cuántas regiones pueden alojar **todos** sus regalos. La primera (`4x4`, dos del shape 4) y la segunda (`12x5`) caben; la tercera (un shape 4 de más) no:
+```
+2
+```
+
 ## Resultados
 - Resultado real: Parte 1 = `575`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (formas con cabeceras `0:`/`1:`… y regiones `WxH: c0 c1 …`) en
-**`src/main/resources/`** y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day12.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 Para cada región se suman las celdas que ocupan todos sus regalos requeridos
@@ -148,13 +166,6 @@ Las clases comunes viven en el paquete base `software.aoc.day12`.
 - **Decorator** *(añade funciones a un objeto envolviéndolo, sin tocar su clase)*: no hay responsabilidades que componer dinámicamente.
 - **Observer** *(cuando un objeto cambia, avisa automáticamente a sus suscriptores; relación uno-a-muchos)*: no hay notificación uno-a-muchos.
 - **Command** *(encapsula una petición como objeto, para poder encolarla o deshacerla)*: no hay peticiones que encolar/deshacer.
-- **`CellVO` / geometría de las formas:** descartado **a propósito**. La Parte 1 solo
-  necesita cuántas celdas ocupa cada forma, no dónde; guardar la posición de cada celda
-  sería un dato que nadie consulta (YAGNI). Se añadiría si se implementara el empaquetado
-  real (que sí necesita la forma completa).
-- **Empaquetado real con backtracking:** descartado **a propósito** para este input (el
-  conteo de celdas basta y es más simple). El diseño queda preparado para añadirlo como
-  otra `ConcreteStrategy` (OCP).
 - **Herencia:** al haber una sola parte, no hay jerarquía que justificar; la interfaz
   permite ampliar por composición.
 

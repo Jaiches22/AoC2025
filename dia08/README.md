@@ -10,21 +10,48 @@ conectan por orden de cercanía, formando circuitos.
   **todas las cajas queden en un único circuito**; dar el producto de las X de las dos
   cajas de la **última conexión** que unifica el conjunto.
 
+## El ejemplo paso a paso
+El input es una lista de posiciones de cajas en 3D (`x,y,z`). El ejemplo (20 cajas):
+```
+162,817,812
+57,618,57
+906,360,560
+592,479,940
+352,342,300
+466,668,158
+542,29,236
+431,825,988
+739,650,466
+52,470,668
+216,146,977
+819,987,18
+117,168,530
+805,96,715
+346,949,466
+970,615,88
+941,993,340
+862,61,35
+984,92,344
+425,690,689
+```
+Se conectan las parejas **más cercanas**; al conectarlas quedan en el mismo circuito.
+
+**Parte 1** — tras las 10 conexiones más cortas (1000 en el real), multiplicar los tamaños de los **3 circuitos mayores** (quedan de 5, 4 y 2):
+```
+5 * 4 * 2 = 40
+```
+
+**Parte 2** — seguir conectando hasta **un solo circuito** y multiplicar las X de las **dos últimas cajas** conectadas (`216,146,977` y `117,168,530`):
+```
+216 * 117 = 25272
+```
+
 ## Resultados
 - Resultado real: Parte 1 = `117000`, Parte 2 = `8368033065`.
 
 > ⚠️ **Para la defensa:** la Parte 1 conecta **1000 parejas**, así que solo tiene sentido
 > con el input real del puzzle (~1000 cajas, que deja varios circuitos). Coloca siempre tu
 > `input.txt` real en `src/main/resources/`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (una caja por línea, `x,y,z`) en **`src/main/resources/`** y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day08.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 Se calculan las distancias **al cuadrado** entre todas las parejas y se ordenan **una sola
@@ -161,10 +188,6 @@ Las clases **comunes** (incluidas `UnionFind` y `CircuitState`) viven en el paqu
 - **Decorator** *(añade funciones a un objeto envolviéndolo, sin tocar su clase)*: no hay responsabilidades que componer dinámicamente.
 - **Observer** *(cuando un objeto cambia, avisa automáticamente a sus suscriptores; relación uno-a-muchos)*: no hay notificación uno-a-muchos.
 - **Command** *(encapsula una petición como objeto, para poder encolarla o deshacerla)*: no hay peticiones que encolar/deshacer.
-- **Acoplar `UnionFind` al dominio:** descartado; con índices `int` es reutilizable y
-  mantiene el bajo acoplamiento.
-- **`double` + raíz cuadrada:** innecesario; la distancia al cuadrado ordena igual y es
-  exacta.
 - **Herencia entre las partes:** miden cosas distintas → composición sobre herencia.
 
 ## Tests

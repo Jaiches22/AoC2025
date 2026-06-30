@@ -10,18 +10,35 @@ un rollo es **accesible** si tiene menos de 4 vecinos (en las 8 direcciones).
   los accesibles, y esto cambia quién es accesible en la siguiente ronda. Contar el
   **total de rollos retirados** hasta que no quede ninguno.
 
+## El ejemplo paso a paso
+El input es una rejilla con rollos (`@`) y huecos (`.`). El ejemplo:
+```
+..@@.@@@@.
+@@@.@.@.@@
+@@@@@.@.@@
+@.@@@@..@.
+@@.@@@@.@@
+.@@@@@@@.@
+.@.@.@.@@@
+@.@@@.@@@@
+.@@@@@@@@.
+@.@.@@@.@.
+```
+Un montacargas puede coger un rollo si tiene **menos de cuatro** rollos en sus 8 casillas vecinas.
+
+**Parte 1** — contar los rollos accesibles de entrada:
+```
+13
+```
+
+**Parte 2** — retirar los accesibles por rondas (al quitarlos, otros se vuelven accesibles) hasta que no quede ninguno. Se retiran en rondas de 13, 12, 7, 5, 2, 1, 1, 1, 1; en total:
+```
+43
+```
+
 ## Resultados
 - Ejemplo del enunciado: Parte 1 = `13`, Parte 2 = `43`.
 - Resultado real: Parte 1 = `1451`, Parte 2 = `8701`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (el grid, con `@` y `.`) en **`src/main/resources/`** y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day04.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 Un rollo es accesible si tiene **menos de 4 vecinos** ocupados (8 direcciones:

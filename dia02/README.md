@@ -10,19 +10,27 @@ todos los IDs inválidos** de los rangos.
 - **Parte 2:** lo mismo, pero ahora inválido = una secuencia repetida **al menos dos
   veces** (p.ej. `111`, `123123123`, `1212121212`, `1111111`).
 
+## El ejemplo paso a paso
+El input es una única línea con rangos de IDs separados por comas; cada rango da su primer y último ID con `-`. El ejemplo (aquí partido por legibilidad; en el input real va en una sola línea):
+```
+11-22,95-115,998-1012,1188511880-1188511890,222220-222224,
+1698522-1698528,446443-446449,38593856-38593862,565653-565659,
+824824821-824824827,2121212118-2121212124
+```
+
+**Parte 1** — sumar los IDs **inválidos**: los que son una secuencia repetida **exactamente dos veces** (`55`, `6464`, `123123`). Por ejemplo `11-22` aporta `11` y `22`; `95-115` aporta `99`; `222220-222224` aporta `222222`. La suma de todos:
+```
+1227775554
+```
+
+**Parte 2** — ahora vale repetida **dos o más veces** (`123123123`, `1212121212`, `1111111`). Aparecen más: `95-115` añade `111`, `565653-565659` añade `565656`, `824824821-824824827` añade `824824824`... La suma:
+```
+4174379265
+```
+
 ## Resultados
 - Ejemplo del enunciado (`11-22,95-115,998-1012`): Parte 1 = `1142`, Parte 2 = `2252`.
 - Resultado real: Parte 1 = `38437576669`, Parte 2 = `49046150754`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (una línea con los rangos, p.ej. `11-22,95-115,998-1012`) en
-**`src/main/resources/`** y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day02.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 Por cada rango se generan todos sus IDs, se filtran los inválidos y se suman.

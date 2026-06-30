@@ -9,17 +9,43 @@ que encontrar el rectángulo de mayor área con esas losetas como esquinas.
 - **Parte 2:** igual, pero el rectángulo debe **caber entero dentro del polígono** que
   forman las losetas (no puede salirse de la figura).
 
+## El ejemplo paso a paso
+El input son las posiciones de las losetas **rojas** (`x,y`):
+```
+7,1
+11,1
+11,7
+9,7
+9,5
+2,5
+2,3
+7,3
+```
+Que sobre el tablero se ven así (`#` = roja):
+```
+..............
+.......#...#..
+..............
+..#....#......
+..............
+..#......#....
+..............
+.........#.#..
+..............
+```
+
+**Parte 1** — mayor **área** de un rectángulo con dos rojas como esquinas opuestas (entre `2,5` y `11,1`):
+```
+50
+```
+
+**Parte 2** — el rectángulo solo puede contener casillas **rojas o verdes** (las rojas unidas por líneas forman un contorno cerrado; su interior es verde). El mayor que cabe entero (entre `9,5` y `2,3`):
+```
+24
+```
+
 ## Resultados
 - Resultado real: Parte 1 = `4786902990`, Parte 2 = `1571016172`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (una loseta por línea, `x,y`) en **`src/main/resources/`** y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day09.Main"
-mvn test
-```
-> El input se lee como recurso del classpath. Si lo cambias, recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 El área se mide **inclusiva**: `(|dx|+1) × (|dy|+1)` (entre la columna 2 y la 11 hay 10
@@ -41,7 +67,7 @@ losetas, no 9; por eso el `+1`).
 - **`AreaFinderPart2`** *(ConcreteStrategy)*: resuelve la Parte 2. **Algoritmo:** descompone el polígono en bandas (`PolygonBandBuilder`) y, con la `BandRangeQuery`, comprueba en O(1) por par de losetas si el rectángulo cabe solo en zona roja/verde; se queda con el mayor válido.
 - **`PolygonBandBuilder`** *(Builder)*: descompone el polígono en franjas (`BandVO`) recorriéndolo por niveles (barrido horizontal). Construir las bandas es una responsabilidad distinta de consultarlas, por eso es su propia clase (SRP).
 - **`BandVO`** *(Value Object)*: una banda representa filas del polígono iguales y consecutivas, si llega una fila distinta es uuna nueva banda, si es igual, pero no consecutiva es otra banda. Es la pieza que permite tratar el polígono por tramos en lugar de celda a celda. Solo datos, inmutable.
-- **`BandRangeQuery`** *(estructura de consulta — sparse table)*: precalcula una tabla que responde en O(1) "¿cuál es el borde útil (`maxLeft`/`minRight`) en este rango de bandas?". Sirve para comprobar muy rápido si un rectángulo cabe entero dentro del polígono.
+- **`BandRangeQuery`** *(estructura de consulta — sparse table)*: sirve para comprobar muy rápido si un rectángulo cabe entero dentro del polígono. Precalcula una tabla que responde en O(1) "¿cuál es el borde útil (`maxLeft`/`minRight`) en este rango de bandas?". 
 - **`TheaterSolver`** *(Context)*: orquesta. Pasa las losetas a la estrategia inyectada y devuelve su resultado; no calcula áreas él mismo.
 
 **Flujo:** `Main` → `TileParser` produce `List<RedTileVO>` → `Main` crea `TheaterSolver` con una estrategia `AreaFinderInterface` (`AreaFinderPart1` o `AreaFinderPart2`) → la estrategia decide *cómo* busca el área máxima. La Parte 2, además, descompone el polígono en `BandVO` con `PolygonBandBuilder` y las consulta en O(1) con `BandRangeQuery`.
@@ -152,10 +178,6 @@ común aunque solo las use la Parte 2) viven en `software.aoc.day09`; lo **exclu
 - **Decorator** *(añade funciones a un objeto envolviéndolo, sin tocar su clase)*: no hay responsabilidades que componer dinámicamente.
 - **Observer** *(cuando un objeto cambia, avisa automáticamente a sus suscriptores; relación uno-a-muchos)*: no hay notificación uno-a-muchos.
 - **Command** *(encapsula una petición como objeto, para poder encolarla o deshacerla)*: no hay peticiones que encolar/deshacer.
-- **Fuerza bruta en la Parte 2:** comprobar la contención polígono-rectángulo por fuerza
-  bruta sería demasiado costoso → bandas + sparse table.
-- **Sobre-ingeniería en la Parte 1:** aquí O(n²) basta; meter estructuras avanzadas sería
-  innecesario (YAGNI).
 - **Herencia entre las partes:** usan algoritmos distintos → composición sobre herencia.
 
 ## Tests

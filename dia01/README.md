@@ -10,20 +10,48 @@ circular del 0 al 99** que empieza en el 50; se aplican rotaciones (`L<n>` izqui
 - **Parte 2:** contar **cuántas veces el dial pasa por el 0** durante todo el recorrido,
   no solo al final de cada rotación (una rotación larga puede cruzar el 0 varias veces).
 
+## El ejemplo paso a paso
+El input es una rotación por línea: `L` mueve a la izquierda (números menores) y `R` a la derecha (mayores); el dial empieza en **50** y es circular (a la izquierda del 0 está el 99). El ejemplo oficial:
+```
+L68
+L30
+R48
+L5
+R60
+L55
+L1
+L99
+R14
+L82
+```
+
+**Parte 1** — contar cuántas rotaciones **terminan** en 0. Aplicándolas:
+```
+L68 -> 82
+L30 -> 52
+R48 -> 0     (termina en 0)
+L5  -> 95
+R60 -> 55
+L55 -> 0     (termina en 0)
+L1  -> 99
+L99 -> 0     (termina en 0)
+R14 -> 14
+L82 -> 32
+```
+Termina en 0 tres veces:
+```
+3
+```
+
+**Parte 2** — contar **todas** las veces que el dial pasa por el 0, también *durante* una rotación. Además de esas 3, lo cruza otras 3 durante los giros:
+```
+6
+```
+(Una sola rotación larga como `R1000` desde 50 cruza el 0 diez veces.)
+
 ## Resultados
 - Ejemplo del enunciado: Parte 1 = `3`, Parte 2 = `6`.
 - Resultado real: Parte 1 = `1036`, Parte 2 = `6228`.
-
-## Cómo ejecutar
-Coloca tu `input.txt` (una rotación por línea, p.ej. `L68`) en **`src/main/resources/`**
-y ejecuta:
-```bash
-mvn compile
-mvn exec:java -Dexec.mainClass="software.aoc.day01.Main"
-mvn test
-```
-> El input se lee como **recurso del classpath**. Como el recurso se copia a `target/`
-> al compilar, si cambias el `input.txt` recompila (`mvn compile`).
 
 ## El algoritmo (breve)
 El dial es **aritmética módulo 100** (pasado el 99 vuelve al 0). Cada rotación mueve la
@@ -46,7 +74,7 @@ posición: a la derecha `(pos + pasos) % 100`, a la izquierda
 - **`DialCounterPart1`** / **`DialCounterPart2`** *(ConcreteStrategy)*: implementan la
   regla de cada parte (acaba en 0 / cruces por 0).
 - **`SafeCombinationSolver`** *(Context)*: recibe una estrategia, crea un `DialModel` y
-  recorre las rotaciones acumulando lo que la estrategia devuelve.
+  recorre las rotaciones sumando lo que la estrategia devuelve.
 
 **Flujo:** `Main` → `RotationParser` produce la lista de `RotationVO` → `Main` crea un `SafeCombinationSolver` inyectándole una estrategia `DialCounterInterface` (`DialCounterPart1` o `DialCounterPart2`) → el solver recorre las rotaciones sobre un `DialModel` y, por cada una, delega el conteo en la estrategia y devuelve la suma. Cada flecha es una dependencia hacia una **abstracción**, no hacia una clase concreta.
 
